@@ -12,10 +12,12 @@
             theme: {
                 extend: {
                     colors: {
-                        'primary-blue': '#1D4ED8', // Màu xanh đậm, chuyên nghiệp
-                        'secondary-blue': '#3B82F6', // Màu xanh sáng hơn
-                        'accent-green': '#10B981', // Màu xanh lá cây làm điểm nhấn (ví dụ: trạng thái Hoạt động)
-                        'accent-red': '#EF4444', // Màu đỏ làm điểm nhấn (ví dụ: trạng thái Nghỉ)
+                        'primary-blue': '#1D4ED8',
+                        'secondary-blue': '#3B82F6',
+                        'accent-green': '#10B981',
+                        'accent-red': '#EF4444',
+                        'accent-yellow': '#F59E0B',
+                        'accent-purple': '#8B5CF6',
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -24,13 +26,12 @@
             }
         }
     </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Đảm bảo toàn bộ trang sử dụng font Inter */
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f3f4f6; /* Nền xám nhạt */
+            background-color: #f3f4f6;
         }
-        /* Style cho nút Sidebar */
         .sidebar-item {
             display: flex;
             align-items: center;
@@ -50,10 +51,29 @@
         .sidebar-item.active svg {
             color: #1D4ED8;
         }
-        /* Style cho modal form để đảm bảo hiển thị đúng */
         #modal-form.hidden {
             opacity: 0;
             pointer-events: none;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .loading-spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
     </style>
 </head>
@@ -71,45 +91,48 @@
         <!-- Menu Navigation -->
         <nav class="p-4 space-y-2 flex-grow">
             <div class="sidebar-item active" data-page="dashboard">
-                <!-- Icon Dashboard -->
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l-7-7-7 7m10 0v10a1 1 0 001 1h3m-3-4a1 1 0 01-1 1h-6a1 1 0 01-1-1v-4a1 1 0 011-1h6a1 1 0 011 1v4z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2-2m-2 2l-7-7-7 7m2-2v10a1 1 0 001 1h3m4-4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4a1 1 0 011-1h4a1 1 0 011 1v4z" />
                 </svg>
                 <span class="text-sm">Bảng Điều Khiển</span>
             </div>
 
             <div class="sidebar-item" data-page="students">
-                <!-- Icon Học viên -->
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
-                <span class="text-sm">Học viên (<span id="student-count">150</span>)</span>
+                <span class="text-sm">Học viên (<span id="student-count">0</span>)</span>
             </div>
 
             <div class="sidebar-item" data-page="teachers">
-                <!-- Icon Giáo viên -->
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857m0 0a5.002 5.002 0 019.288 0M10 12h4m-2-7a4 4 0 00-4 4v2m4-6a4 4 0 014 4v2m-4-6a4 4 0 004 4v2m-4-6a4 4 0 01-4 4v2" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857m0 0a5.002 5.002 0 019.288 0M10 12h4m-2-7a4 4 0 00-4 4v2m4-6a4 4 0 014 4v2m-4-6a4 4 0 01-4 4v2" />
                 </svg>
-                <span class="text-sm">Giáo viên (<span id="teacher-count">20</span>)</span>
+                <span class="text-sm">Giáo viên (<span id="teacher-count">0</span>)</span>
             </div>
 
             <div class="sidebar-item" data-page="classes">
-                <!-- Icon Lớp học -->
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path d="M12 14l9-5-9-5-9 5 9 5z" />
                     <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l5-3M12 14l-5-3M12 14v4M3 6l9 5 9-5M5 15.111l8.36-4.482M5 15.111v1.1M18.89 15.111l-8.36-4.482M18.89 15.111v1.1" />
                 </svg>
-                <span class="text-sm">Lớp học (<span id="class-count">10</span>)</span>
+                <span class="text-sm">Lớp học (<span id="class-count">0</span>)</span>
             </div>
 
-             <div class="sidebar-item" data-page="finance">
-                <!-- Icon Tài chính -->
+            <div class="sidebar-item" data-page="finance">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V9m0 3v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span class="text-sm">Tài chính</span>
+            </div>
+
+            <!-- THÊM MỤC QUẢN LÝ HỌC PHÍ -->
+            <div class="sidebar-item" data-page="tuition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="text-sm">Quản lý Học phí</span>
             </div>
         </nav>
 
@@ -127,7 +150,6 @@
             <h2 id="page-title" class="text-2xl font-semibold text-gray-800">Bảng Điều Khiển</h2>
             <div class="flex items-center space-x-4">
                 <button class="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 transition duration-150">
-                    <!-- Icon Bell -->
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                     </svg>
@@ -146,7 +168,7 @@
 
     </main>
 
-    <!-- Modal Form (Hidden by default) -->
+    <!-- Modal Form -->
     <div id="modal-form" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden items-center justify-center z-50 transition duration-300">
         <div class="bg-white rounded-lg shadow-2xl w-full max-w-lg p-6 transform transition-all duration-300 scale-95 opacity-0">
             <h3 id="modal-title" class="text-xl font-bold mb-4 text-primary-blue">Thêm Mới</h3>
@@ -155,30 +177,75 @@
             </form>
             <div class="mt-6 flex justify-end space-x-3">
                 <button type="button" onclick="window.closeModal()" class="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition">Hủy</button>
-                <button type="submit" form="data-form" class="px-4 py-2 bg-primary-blue text-white rounded-lg hover:bg-secondary-blue transition">Lưu</button>
+                <button type="submit" form="data-form" class="px-4 py-2 bg-primary-blue text-white rounded-lg hover:bg-secondary-blue transition flex items-center">
+                    <span id="submit-text">Lưu</span>
+                    <div id="submit-loading" class="loading-spinner ml-2 hidden"></div>
+                </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal Thêm học phí -->
+    <div id="modal-tuition" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden items-center justify-center z-50 transition duration-300">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-md p-6 transform transition-all duration-300 scale-95 opacity-0">
+            <h3 id="modal-tuition-title" class="text-xl font-bold mb-4 text-primary-blue">Thêm Học phí</h3>
+            <form id="tuition-form" class="space-y-4">
+                <div>
+                    <label for="tuition-student" class="block text-sm font-medium text-gray-700 mb-1">Học viên *</label>
+                    <select id="tuition-student" required class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
+                        <option value="">Chọn học viên</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="tuition-amount" class="block text-sm font-medium text-gray-700 mb-1">Số tiền (VNĐ) *</label>
+                    <input type="number" id="tuition-amount" required min="0" 
+                           class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue" 
+                           placeholder="Nhập số tiền học phí">
+                </div>
+                <div>
+                    <label for="tuition-month" class="block text-sm font-medium text-gray-700 mb-1">Tháng *</label>
+                    <input type="month" id="tuition-month" required 
+                           class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
+                </div>
+                <div>
+                    <label for="tuition-status" class="block text-sm font-medium text-gray-700 mb-1">Trạng thái *</label>
+                    <select id="tuition-status" required class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
+                        <option value="paid">Đã đóng</option>
+                        <option value="pending">Chờ đóng</option>
+                        <option value="overdue">Quá hạn</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="tuition-note" class="block text-sm font-medium text-gray-700 mb-1">Ghi chú</label>
+                    <textarea id="tuition-note" rows="3" 
+                              class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue" 
+                              placeholder="Ghi chú về học phí..."></textarea>
+                </div>
+            </form>
+            <div class="mt-6 flex justify-end space-x-3">
+                <button type="button" onclick="window.closeTuitionModal()" class="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition">Hủy</button>
+                <button type="button" onclick="window.saveTuition()" class="px-4 py-2 bg-primary-blue text-white rounded-lg hover:bg-secondary-blue transition flex items-center">
+                    <span id="tuition-submit-text">Lưu học phí</span>
+                    <div id="tuition-submit-loading" class="loading-spinner ml-2 hidden"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300 hidden">
+        <div class="flex items-center">
+            <span id="toast-message" class="text-sm font-medium"></span>
         </div>
     </div>
 
     <script type="module">
         // --- 1. MOCK DATA (Dữ liệu giả lập) ---
-        // SỬ DỤNG SỐ NGUYÊN (NUMBER) CHO ID CỦA HV VÀ GV ĐỂ DỄ DÀNG TĂNG TỰ ĐỘNG
         let students = [
             { id: 1, name: 'Nguyễn Văn A', email: 'a@example.com', phone: '0901234567', class: 'A101', status: 'Active', dob: '2005-01-15', score: 8.5 },
             { id: 2, name: 'Trần Thị B', email: 'b@example.com', phone: '0901234568', class: 'A102', status: 'Inactive', dob: '2004-11-20', score: 7.9 },
             { id: 3, name: 'Lê Văn C', email: 'c@example.com', phone: '0901234569', class: 'B201', status: 'Active', dob: '2006-03-01', score: 9.2 },
             { id: 4, name: 'Phạm Thị D', email: 'd@example.com', phone: '0901234570', class: 'B202', status: 'Active', dob: '2003-07-25', score: 8.8 },
-            // Thêm 146 học viên giả lập khác
-            ...Array(146).fill(null).map((_, i) => ({
-                id: i + 5,
-                name: `HV ${i + 5}`,
-                email: `hv${i + 5}@example.com`,
-                phone: `09${Math.floor(Math.random() * 90000000) + 10000000}`,
-                class: `C${Math.floor(Math.random() * 5) + 3}0${Math.floor(Math.random() * 5) + 1}`,
-                status: Math.random() > 0.8 ? 'Inactive' : 'Active',
-                dob: `200${Math.floor(Math.random() * 7) + 1}-0${Math.floor(Math.random() * 9) + 1}-1${Math.floor(Math.random() * 9) + 1}`,
-                score: parseFloat((Math.random() * 3 + 7).toFixed(1))
-            }))
         ];
 
         let teachers = [
@@ -186,15 +253,6 @@
             { id: 102, name: 'Ms. Emily White', email: 'emily@edu.com', phone: '0919000222', speciality: 'TOEIC', status: 'Active' },
             { id: 103, name: 'Thầy Thanh', email: 'thanh@edu.com', phone: '0919000333', speciality: 'Giao tiếp', status: 'Active' },
             { id: 104, name: 'Cô Mai', email: 'mai@edu.com', phone: '0919000444', speciality: 'Trẻ em', status: 'Inactive' },
-            // Thêm 16 giáo viên giả lập khác
-            ...Array(16).fill(null).map((_, i) => ({
-                id: i + 105,
-                name: `GV ${i + 105}`,
-                email: `gv${i + 105}@edu.com`,
-                phone: `09${Math.floor(Math.random() * 90000000) + 10000000}`,
-                speciality: ['IELTS', 'TOEIC', 'Giao tiếp', 'Trẻ em'][Math.floor(Math.random() * 4)],
-                status: Math.random() > 0.9 ? 'Inactive' : 'Active'
-            }))
         ];
 
         let classes = [
@@ -202,28 +260,93 @@
             { id: 'A102', name: 'TOEIC 500+', teacher: 'Ms. Emily White', students: 18, schedule: 'T3/T5 - 18:30', fee: 4500000 },
             { id: 'B201', name: 'Giao tiếp Căn bản', teacher: 'Thầy Thanh', students: 12, schedule: 'T7/CN - 9:00', fee: 3000000 },
             { id: 'B202', name: 'Tiếng Anh Trẻ em 1', teacher: 'Cô Mai', students: 10, schedule: 'T7/CN - 15:00', fee: 4000000 },
-            ...Array(6).fill(null).map((_, i) => ({
-                id: `C${i + 3}0${i + 1}`,
-                name: `Lớp chuyên đề ${i + 1}`,
-                teacher: `GV ${Math.floor(Math.random() * 19) + 101}`,
-                students: Math.floor(Math.random() * 10) + 10,
-                schedule: `T${(i % 5) + 2}/T${(i % 5) + 4} - 19:30`,
-                fee: Math.floor(Math.random() * 3000000) + 2000000
-            }))
         ];
 
-        // Hàm cập nhật số liệu trên sidebar
+        // THÊM DỮ LIỆU HỌC PHÍ
+        let tuitionPayments = [
+            { id: 1, studentId: 1, studentName: 'Nguyễn Văn A', amount: 5000000, month: '2024-01', status: 'paid', note: 'Đã thanh toán đầy đủ', paidDate: '2024-01-05' },
+            { id: 2, studentId: 2, studentName: 'Trần Thị B', amount: 4500000, month: '2024-01', status: 'pending', note: 'Chờ thanh toán', paidDate: null },
+            { id: 3, studentId: 3, studentName: 'Lê Văn C', amount: 3000000, month: '2024-01', status: 'paid', note: 'Đã thanh toán', paidDate: '2024-01-10' },
+            { id: 4, studentId: 1, studentName: 'Nguyễn Văn A', amount: 5000000, month: '2024-02', status: 'overdue', note: 'Quá hạn thanh toán', paidDate: null },
+        ];
+
+        // --- 2. UTILITIES (Hàm tiện ích) ---
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function capitalize(s) {
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            toast.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300 ${type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`;
+            
+            toast.classList.remove('hidden', 'translate-x-full');
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('vi-VN');
+        }
+
+        function getStatusBadge(status) {
+            const statusConfig = {
+                'paid': { class: 'bg-green-100 text-green-800', text: 'Đã đóng' },
+                'pending': { class: 'bg-yellow-100 text-yellow-800', text: 'Chờ đóng' },
+                'overdue': { class: 'bg-red-100 text-red-800', text: 'Quá hạn' }
+            };
+            const config = statusConfig[status] || { class: 'bg-gray-100 text-gray-800', text: status };
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.class}">${config.text}</span>`;
+        }
+
+        // --- 3. STATE MANAGEMENT ---
+        const contentArea = document.getElementById('content-area');
+        const pageTitle = document.getElementById('page-title');
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        let currentPage = 'dashboard';
+        let currentFilters = {
+            students: '',
+            teachers: '',
+            classes: '',
+            tuition: ''
+        };
+
+        // --- 4. SIDEBAR & NAVIGATION ---
         function updateSidebarCounts() {
             document.getElementById('student-count').textContent = students.length;
             document.getElementById('teacher-count').textContent = teachers.length;
             document.getElementById('class-count').textContent = classes.length;
         }
-
-        // --- 2. LOGIC CHUYỂN TRANG (NAVIGATION) ---
-        const contentArea = document.getElementById('content-area');
-        const pageTitle = document.getElementById('page-title');
-        const sidebarItems = document.querySelectorAll('.sidebar-item');
-        let currentPage = 'dashboard';
 
         sidebarItems.forEach(item => {
             item.addEventListener('click', () => {
@@ -232,166 +355,299 @@
             });
         });
 
-        // Đưa loadContent ra window object để gọi từ các sự kiện khác
         window.loadContent = (page) => {
             if (currentPage === page) return;
 
-            // Cập nhật active class trên sidebar
             sidebarItems.forEach(item => item.classList.remove('active'));
-            document.querySelector(`.sidebar-item[data-page="${page}"]`).classList.add('active');
+            const activeItem = document.querySelector(`.sidebar-item[data-page="${page}"]`);
+            if (activeItem) activeItem.classList.add('active');
 
             currentPage = page;
-            contentArea.innerHTML = ''; // Xóa nội dung cũ
+            contentArea.innerHTML = '<div class="flex justify-center items-center h-64"><div class="loading-spinner"></div></div>';
 
-            switch (page) {
-                case 'dashboard':
-                    pageTitle.textContent = 'Bảng Điều Khiển';
-                    renderDashboard();
-                    break;
-                case 'students':
-                    pageTitle.textContent = 'Quản Lý Học Viên';
-                    renderDataPage('Học viên', students, getStudentTableHTML, getStudentFormHTML, 'student');
-                    break;
-                case 'teachers':
-                    pageTitle.textContent = 'Quản Lý Giáo Viên';
-                    renderDataPage('Giáo viên', teachers, getTeacherTableHTML, getTeacherFormHTML, 'teacher');
-                    break;
-                case 'classes':
-                    pageTitle.textContent = 'Quản Lý Lớp Học';
-                    renderDataPage('Lớp học', classes, getClassTableHTML, getClassFormHTML, 'class');
-                    break;
-                case 'finance':
-                    pageTitle.textContent = 'Báo Cáo Tài Chính';
-                    renderFinancePage();
-                    break;
-            }
+            // Simulate loading delay for better UX
+            setTimeout(() => {
+                contentArea.classList.add('fade-in');
+                switch (page) {
+                    case 'dashboard':
+                        pageTitle.textContent = 'Bảng Điều Khiển';
+                        renderDashboard();
+                        break;
+                    case 'students':
+                        pageTitle.textContent = 'Quản Lý Học Viên';
+                        renderDataPage('Học viên', students, getStudentTableHTML, getStudentFormHTML, 'student');
+                        break;
+                    case 'teachers':
+                        pageTitle.textContent = 'Quản Lý Giáo Viên';
+                        renderDataPage('Giáo viên', teachers, getTeacherTableHTML, getTeacherFormHTML, 'teacher');
+                        break;
+                    case 'classes':
+                        pageTitle.textContent = 'Quản Lý Lớp Học';
+                        renderDataPage('Lớp học', classes, getClassTableHTML, getClassFormHTML, 'class');
+                        break;
+                    case 'finance':
+                        pageTitle.textContent = 'Báo Cáo Tài Chính';
+                        renderFinancePage();
+                        break;
+                    case 'tuition':
+                        pageTitle.textContent = 'Quản Lý Học Phí';
+                        renderTuitionPage();
+                        break;
+                }
+            }, 300);
         }
 
-        // --- 3. RENDERING PAGES (Hiển thị nội dung) ---
-
-        // 3.1. Dashboard
+        // --- 5. PAGE RENDERERS ---
         function renderDashboard() {
             const totalRevenue = classes.reduce((sum, cls) => sum + cls.fee * cls.students, 0);
+            const activeStudents = students.filter(s => s.status === 'Active').length;
+            const activeTeachers = teachers.filter(t => t.status === 'Active').length;
+            const totalTuition = tuitionPayments.filter(t => t.status === 'paid').reduce((sum, t) => sum + t.amount, 0);
 
             const dashboardHTML = `
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                    <!-- Card 1: Tổng Học viên -->
                     <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-primary-blue transition duration-300 hover:shadow-xl">
                         <p class="text-sm font-medium text-gray-500">Tổng Học viên</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">${students.length}</p>
-                        <p class="text-xs text-primary-blue mt-2 font-semibold">Quy mô hiện tại</p>
+                        <p class="text-xs text-primary-blue mt-2 font-semibold">${activeStudents} đang hoạt động</p>
                     </div>
 
-                    <!-- Card 2: Giáo viên -->
                     <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-accent-green transition duration-300 hover:shadow-xl">
                         <p class="text-sm font-medium text-gray-500">Tổng Giáo viên</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">${teachers.length}</p>
-                        <p class="text-xs text-accent-green mt-2 font-semibold">${teachers.filter(t => t.status === 'Active').length} đang hoạt động</p>
+                        <p class="text-xs text-accent-green mt-2 font-semibold">${activeTeachers} đang hoạt động</p>
                     </div>
 
-                    <!-- Card 3: Lớp học -->
-                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-yellow-500 transition duration-300 hover:shadow-xl">
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-accent-yellow transition duration-300 hover:shadow-xl">
                         <p class="text-sm font-medium text-gray-500">Tổng Lớp học</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">${classes.length}</p>
                         <p class="text-xs text-yellow-600 mt-2 font-semibold">${classes.reduce((sum, cls) => sum + cls.students, 0)} chỗ đang học</p>
                     </div>
 
-                    <!-- Card 4: Doanh thu ước tính -->
-                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-purple-500 transition duration-300 hover:shadow-xl">
-                        <p class="text-sm font-medium text-gray-500">Doanh thu ước tính (1 kỳ)</p>
-                        <p class="text-xl font-bold text-gray-900 mt-1">${formatCurrency(totalRevenue)}</p>
-                        <p class="text-xs text-purple-600 mt-2 font-semibold">Tổng học phí của các lớp hiện tại</p>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-accent-purple transition duration-300 hover:shadow-xl">
+                        <p class="text-sm font-medium text-gray-500">Doanh thu học phí</p>
+                        <p class="text-xl font-bold text-gray-900 mt-1">${formatCurrency(totalTuition)}</p>
+                        <p class="text-xs text-purple-600 mt-2 font-semibold">Tổng học phí đã thu</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Biểu đồ (Mô phỏng) -->
                     <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Biểu đồ Tăng trưởng Học viên (Mô phỏng)</h3>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Thống kê Học viên</h3>
                         <div class="h-64 bg-gray-50 flex items-center justify-center rounded-lg border border-dashed border-gray-300">
-                            <p class="text-gray-500">Nơi hiển thị biểu đồ</p>
+                            <div class="text-center">
+                                <p class="text-gray-500 mb-2">Biểu đồ phân bố học viên theo lớp</p>
+                                <div class="flex space-x-2 justify-center">
+                                    ${classes.map(cls => `
+                                        <div class="text-center">
+                                            <div class="w-8 h-${Math.max(8, cls.students)} bg-primary-blue rounded-t mx-auto"></div>
+                                            <p class="text-xs mt-1">${cls.id}</p>
+                                            <p class="text-xs font-semibold">${cls.students}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Lớp học Sắp khai giảng -->
                     <div class="bg-white p-6 rounded-xl shadow-lg">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Lớp học Nổi bật</h3>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Học phí gần đây</h3>
                         <ul class="space-y-3">
-                            ${classes.slice(0, 4).map(cls => `
+                            ${tuitionPayments.slice(0, 4).map(payment => `
                                 <li class="p-3 bg-blue-50 rounded-lg flex justify-between items-center border border-blue-100">
                                     <div>
-                                        <p class="font-medium text-primary-blue">${cls.name}</p>
-                                        <p class="text-xs text-gray-500">${cls.schedule} | GV: ${cls.teacher}</p>
+                                        <p class="font-medium text-primary-blue">${payment.studentName}</p>
+                                        <p class="text-xs text-gray-500">${payment.month} • ${getStatusBadge(payment.status)}</p>
                                     </div>
-                                    <span class="text-sm font-bold text-accent-green">${cls.students} HV</span>
+                                    <span class="text-sm font-bold text-accent-green">${formatCurrency(payment.amount)}</span>
                                 </li>
                             `).join('')}
                         </ul>
-                        <button class="w-full mt-4 text-center text-sm font-medium text-primary-blue hover:text-secondary-blue" onclick="loadContent('classes')">Xem tất cả Lớp học &rarr;</button>
+                        <button class="w-full mt-4 text-center text-sm font-medium text-primary-blue hover:text-secondary-blue" onclick="loadContent('tuition')">
+                            Xem tất cả Học phí &rarr;
+                        </button>
                     </div>
                 </div>
             `;
             contentArea.innerHTML = dashboardHTML;
         }
 
-        // 3.2. Data Page (Học viên, Giáo viên, Lớp học)
         function renderDataPage(title, data, tableRenderer, formRenderer, dataType) {
+            const filteredData = filterData(data, dataType);
+            
             const pageHTML = `
-                <div class="flex justify-between items-center mb-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
                     <h3 class="text-xl font-bold text-gray-700">${title}</h3>
-                    <button onclick="window.openModal('${dataType}', null)" class="flex items-center space-x-2 px-4 py-2 bg-primary-blue text-white font-medium rounded-lg shadow hover:bg-secondary-blue transition duration-150">
-                        <!-- Icon Add -->
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
-                        </svg>
-                        <span>Thêm ${title}</span>
-                    </button>
+                    <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                        <input 
+                            type="text" 
+                            id="search-${dataType}" 
+                            placeholder="Tìm kiếm..." 
+                            class="p-2 border border-gray-300 rounded-lg w-full sm:w-64 focus:ring-primary-blue focus:border-primary-blue"
+                            value="${currentFilters[dataType + 's'] || ''}"
+                        >
+                        <button onclick="window.openModal('${dataType}', null)" class="flex items-center space-x-2 px-4 py-2 bg-primary-blue text-white font-medium rounded-lg shadow hover:bg-secondary-blue transition duration-150 whitespace-nowrap">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                            </svg>
+                            <span>Thêm ${title}</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="bg-white rounded-xl shadow-lg overflow-hidden">
                     <div class="p-4 bg-gray-50 border-b flex justify-between items-center">
-                        <input type="text" id="search-${dataType}" placeholder="Tìm kiếm theo tên, email..." class="p-2 border border-gray-300 rounded-lg w-full max-w-sm" onkeyup="window.filterTable('${dataType}')">
+                        <span class="text-sm text-gray-600">Tổng số: ${filteredData.length} ${title.toLowerCase()}</span>
                     </div>
                     <div class="overflow-x-auto">
-                        ${tableRenderer(data, dataType)}
+                        ${tableRenderer(filteredData, dataType)}
                     </div>
                 </div>
             `;
             contentArea.innerHTML = pageHTML;
 
-            // Gán form renderer vào window object để truy cập từ openModal và submit
             window[`get${capitalize(dataType)}FormHTML`] = formRenderer;
             window[`${dataType}Data`] = data;
+
+            // Setup search with debounce
+            const searchInput = document.getElementById(`search-${dataType}`);
+            if (searchInput) {
+                searchInput.addEventListener('input', debounce((e) => {
+                    currentFilters[dataType + 's'] = e.target.value;
+                    renderDataPage(title, data, tableRenderer, formRenderer, dataType);
+                }, 300));
+            }
         }
 
-        // 3.3. Finance Page
+        // THÊM TRANG QUẢN LÝ HỌC PHÍ
+        function renderTuitionPage() {
+            const filteredPayments = filterTuitionData(tuitionPayments);
+            const totalPaid = tuitionPayments.filter(t => t.status === 'paid').reduce((sum, t) => sum + t.amount, 0);
+            const totalPending = tuitionPayments.filter(t => t.status === 'pending').reduce((sum, t) => sum + t.amount, 0);
+            const totalOverdue = tuitionPayments.filter(t => t.status === 'overdue').reduce((sum, t) => sum + t.amount, 0);
+
+            const tuitionHTML = `
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                    <h3 class="text-xl font-bold text-gray-700">Quản lý Học phí</h3>
+                    <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                        <input 
+                            type="text" 
+                            id="search-tuition" 
+                            placeholder="Tìm kiếm học viên..." 
+                            class="p-2 border border-gray-300 rounded-lg w-full sm:w-64 focus:ring-primary-blue focus:border-primary-blue"
+                            value="${currentFilters.tuition || ''}"
+                        >
+                        <button onclick="window.openTuitionModal()" class="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white font-medium rounded-lg shadow hover:bg-green-700 transition duration-150 whitespace-nowrap">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                            </svg>
+                            <span>Thêm Học phí</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Thống kê học phí -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white p-4 rounded-lg shadow border-l-4 border-green-500">
+                        <p class="text-sm font-medium text-gray-500">Đã thu</p>
+                        <p class="text-2xl font-bold text-green-600">${formatCurrency(totalPaid)}</p>
+                        <p class="text-xs text-gray-500">${tuitionPayments.filter(t => t.status === 'paid').length} khoản</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow border-l-4 border-yellow-500">
+                        <p class="text-sm font-medium text-gray-500">Chờ thu</p>
+                        <p class="text-2xl font-bold text-yellow-600">${formatCurrency(totalPending)}</p>
+                        <p class="text-xs text-gray-500">${tuitionPayments.filter(t => t.status === 'pending').length} khoản</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow border-l-4 border-red-500">
+                        <p class="text-sm font-medium text-gray-500">Quá hạn</p>
+                        <p class="text-2xl font-bold text-red-600">${formatCurrency(totalOverdue)}</p>
+                        <p class="text-xs text-gray-500">${tuitionPayments.filter(t => t.status === 'overdue').length} khoản</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="p-4 bg-gray-50 border-b flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Tổng số: ${filteredPayments.length} khoản học phí</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        ${getTuitionTableHTML(filteredPayments)}
+                    </div>
+                </div>
+            `;
+            contentArea.innerHTML = tuitionHTML;
+
+            // Setup search for tuition
+            const searchInput = document.getElementById('search-tuition');
+            if (searchInput) {
+                searchInput.addEventListener('input', debounce((e) => {
+                    currentFilters.tuition = e.target.value;
+                    renderTuitionPage();
+                }, 300));
+            }
+        }
+
+        function filterData(data, dataType) {
+            const filter = currentFilters[dataType + 's']?.toLowerCase() || '';
+            if (!filter) return data;
+
+            return data.filter(item => {
+                switch (dataType) {
+                    case 'student':
+                        return item.name.toLowerCase().includes(filter) ||
+                               item.email.toLowerCase().includes(filter) ||
+                               item.phone.includes(filter) ||
+                               item.class.toLowerCase().includes(filter);
+                    case 'teacher':
+                        return item.name.toLowerCase().includes(filter) ||
+                               item.email.toLowerCase().includes(filter) ||
+                               item.phone.includes(filter) ||
+                               item.speciality.toLowerCase().includes(filter);
+                    case 'class':
+                        return item.name.toLowerCase().includes(filter) ||
+                               item.id.toLowerCase().includes(filter) ||
+                               item.teacher.toLowerCase().includes(filter);
+                    default:
+                        return true;
+                }
+            });
+        }
+
+        function filterTuitionData(data) {
+            const filter = currentFilters.tuition?.toLowerCase() || '';
+            if (!filter) return data;
+
+            return data.filter(item => 
+                item.studentName.toLowerCase().includes(filter) ||
+                item.month.includes(filter) ||
+                item.note?.toLowerCase().includes(filter)
+            );
+        }
+
         function renderFinancePage() {
             const totalRevenue = classes.reduce((sum, cls) => sum + cls.fee * cls.students, 0);
-            const monthlyRevenue = totalRevenue / 3; // Giả sử 1 kỳ là 3 tháng
-            const estimatedExpenses = monthlyRevenue * 0.4; // Giả sử chi phí là 40% doanh thu
+            const monthlyRevenue = totalRevenue / 3;
+            const estimatedExpenses = monthlyRevenue * 0.4;
             const estimatedProfit = monthlyRevenue - estimatedExpenses;
+            const totalTuitionCollected = tuitionPayments.filter(t => t.status === 'paid').reduce((sum, t) => sum + t.amount, 0);
 
             const financeHTML = `
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                    <!-- Card 1: Doanh thu tháng -->
                     <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-primary-blue">
                         <p class="text-sm font-medium text-gray-500">Doanh thu ước tính (Tháng)</p>
                         <p class="text-3xl font-bold text-primary-blue mt-1">${formatCurrency(monthlyRevenue)}</p>
                         <p class="text-xs text-gray-500 mt-2">Dựa trên lớp học hiện tại</p>
                     </div>
 
-                    <!-- Card 2: Chi phí ước tính -->
-                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-red-500">
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-accent-red">
                         <p class="text-sm font-medium text-gray-500">Chi phí ước tính (Tháng)</p>
                         <p class="text-3xl font-bold text-red-500 mt-1">${formatCurrency(estimatedExpenses)}</p>
                         <p class="text-xs text-gray-500 mt-2">Lương GV, thuê mặt bằng, marketing...</p>
                     </div>
 
-                    <!-- Card 3: Lợi nhuận ước tính -->
                     <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-accent-green">
-                        <p class="text-sm font-medium text-gray-500">Lợi nhuận ước tính (Tháng)</p>
-                        <p class="text-3xl font-bold text-accent-green mt-1">${formatCurrency(estimatedProfit)}</p>
-                        <p class="text-xs text-gray-500 mt-2">Doanh thu - Chi phí</p>
+                        <p class="text-sm font-medium text-gray-500">Học phí đã thu</p>
+                        <p class="text-3xl font-bold text-accent-green mt-1">${formatCurrency(totalTuitionCollected)}</p>
+                        <p class="text-xs text-gray-500 mt-2">Tổng học phí đã thanh toán</p>
                     </div>
                 </div>
 
@@ -409,7 +665,7 @@
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
                                 ${classes.map(cls => `
-                                    <tr>
+                                    <tr class="hover:bg-gray-50">
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${cls.name} (${cls.id})</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${formatCurrency(cls.fee)}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${cls.students}</td>
@@ -417,6 +673,12 @@
                                     </tr>
                                 `).join('')}
                             </tbody>
+                            <tfoot class="bg-gray-50">
+                                <tr>
+                                    <td colspan="3" class="px-6 py-4 text-sm font-semibold text-gray-900 text-right">Tổng cộng:</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-primary-blue">${formatCurrency(totalRevenue)}</td>
+                                </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </div>
@@ -424,12 +686,14 @@
             contentArea.innerHTML = financeHTML;
         }
 
-        // --- 4. TABLE RENDERERS (Hiển thị bảng dữ liệu) ---
-
-        // Bảng Học viên
+        // --- 6. TABLE RENDERERS ---
         function getStudentTableHTML(data, dataType) {
+            if (data.length === 0) {
+                return `<div class="p-8 text-center text-gray-500">Không tìm thấy học viên nào phù hợp</div>`;
+            }
+
             return `
-                <table id="${dataType}-table" class="min-w-full divide-y divide-gray-200">
+                <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tên Học viên</th>
@@ -442,25 +706,41 @@
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
                         ${data.map(item => `
-                            <tr data-search="${item.name.toLowerCase()} ${item.email.toLowerCase()} ${item.phone}">
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${item.name}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.class}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                                    ${item.email}<br class="sm:hidden"/>
-                                    <span class="text-xs text-gray-500">${item.phone}</span>
+                            <tr class="hover:bg-gray-50 transition duration-150">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">${item.name}</div>
+                                    <div class="text-xs text-gray-500">${formatDate(item.dob)}</div>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-primary-blue">${item.score}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.class}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">${item.email}</div>
+                                    <div class="text-xs text-gray-500">${item.phone}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.score >= 8 ? 'bg-green-100 text-green-800' : item.score >= 6.5 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">
+                                        ${item.score}
+                                    </span>
+                                </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${item.status === 'Active' ? 'bg-accent-green/10 text-accent-green' : 'bg-accent-red/10 text-accent-red'}">
                                         ${item.status === 'Active' ? 'Hoạt động' : 'Tạm nghỉ'}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                                    <button onclick="window.openModal('${dataType}', ${item.id})" class="text-primary-blue hover:text-secondary-blue p-1 rounded-md hover:bg-blue-100 transition">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zm-7.5 7.5a1 1 0 000 1.414l3.879 3.879 1.414-1.414-3.879-3.879a1 1 0 00-1.414 0zM10 15a5 5 0 005-5 5 5 0 00-5-5 5 5 0 00-5 5 5 5 0 005 5z"/></svg>
+                                    <button onclick="window.openModal('${dataType}', ${item.id})" class="text-primary-blue hover:text-secondary-blue p-1 rounded-md hover:bg-blue-100 transition" title="Chỉnh sửa">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+                                        </svg>
                                     </button>
-                                    <button onclick="window.deleteItem('${dataType}', ${item.id})" class="text-accent-red hover:text-red-700 p-1 rounded-md hover:bg-red-100 transition">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+                                    <button onclick="window.openTuitionModalForStudent(${item.id}, '${item.name}')" class="text-green-600 hover:text-green-800 p-1 rounded-md hover:bg-green-100 transition" title="Thêm học phí">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                                        </svg>
+                                    </button>
+                                    <button onclick="window.deleteItem('${dataType}', ${item.id})" class="text-accent-red hover:text-red-700 p-1 rounded-md hover:bg-red-100 transition" title="Xóa">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                        </svg>
                                     </button>
                                 </td>
                             </tr>
@@ -470,10 +750,13 @@
             `;
         }
 
-        // Bảng Giáo viên
         function getTeacherTableHTML(data, dataType) {
+            if (data.length === 0) {
+                return `<div class="p-8 text-center text-gray-500">Không tìm thấy giáo viên nào phù hợp</div>`;
+            }
+
             return `
-                <table id="${dataType}-table" class="min-w-full divide-y divide-gray-200">
+                <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tên Giáo viên</th>
@@ -485,12 +768,12 @@
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
                         ${data.map(item => `
-                            <tr data-search="${item.name.toLowerCase()} ${item.email.toLowerCase()} ${item.phone}">
+                            <tr class="hover:bg-gray-50 transition duration-150">
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${item.name}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.speciality}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                                    ${item.email}<br class="sm:hidden"/>
-                                    <span class="text-xs text-gray-500">${item.phone}</span>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">${item.email}</div>
+                                    <div class="text-xs text-gray-500">${item.phone}</div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${item.status === 'Active' ? 'bg-accent-green/10 text-accent-green' : 'bg-accent-red/10 text-accent-red'}">
@@ -498,11 +781,15 @@
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                                    <button onclick="window.openModal('${dataType}', ${item.id})" class="text-primary-blue hover:text-secondary-blue p-1 rounded-md hover:bg-blue-100 transition">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zm-7.5 7.5a1 1 0 000 1.414l3.879 3.879 1.414-1.414-3.879-3.879a1 1 0 00-1.414 0zM10 15a5 5 0 005-5 5 5 0 00-5-5 5 5 0 00-5 5 5 5 0 005 5z"/></svg>
+                                    <button onclick="window.openModal('${dataType}', ${item.id})" class="text-primary-blue hover:text-secondary-blue p-1 rounded-md hover:bg-blue-100 transition" title="Chỉnh sửa">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+                                        </svg>
                                     </button>
-                                    <button onclick="window.deleteItem('${dataType}', ${item.id})" class="text-accent-red hover:text-red-700 p-1 rounded-md hover:bg-red-100 transition">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+                                    <button onclick="window.deleteItem('${dataType}', ${item.id})" class="text-accent-red hover:text-red-700 p-1 rounded-md hover:bg-red-100 transition" title="Xóa">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                        </svg>
                                     </button>
                                 </td>
                             </tr>
@@ -512,10 +799,13 @@
             `;
         }
 
-        // Bảng Lớp học
         function getClassTableHTML(data, dataType) {
+            if (data.length === 0) {
+                return `<div class="p-8 text-center text-gray-500">Không tìm thấy lớp học nào phù hợp</div>`;
+            }
+
             return `
-                <table id="${dataType}-table" class="min-w-full divide-y divide-gray-200">
+                <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mã Lớp</th>
@@ -523,23 +813,33 @@
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Giáo viên</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lịch học</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Học viên</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Học phí</th>
                             <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Hành động</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
                         ${data.map(item => `
-                            <tr data-search="${item.name.toLowerCase()} ${item.id.toLowerCase()} ${item.teacher.toLowerCase()}">
+                            <tr class="hover:bg-gray-50 transition duration-150">
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-primary-blue">${item.id}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${item.name}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.teacher}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.schedule}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-accent-green">${item.students}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                        ${item.students} HV
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-accent-green">${formatCurrency(item.fee)}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                                    <button onclick="window.openModal('${dataType}', '${item.id}')" class="text-primary-blue hover:text-secondary-blue p-1 rounded-md hover:bg-blue-100 transition">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zm-7.5 7.5a1 1 0 000 1.414l3.879 3.879 1.414-1.414-3.879-3.879a1 1 0 00-1.414 0zM10 15a5 5 0 005-5 5 5 0 00-5-5 5 5 0 00-5 5 5 5 0 005 5z"/></svg>
+                                    <button onclick="window.openModal('${dataType}', '${item.id}')" class="text-primary-blue hover:text-secondary-blue p-1 rounded-md hover:bg-blue-100 transition" title="Chỉnh sửa">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+                                        </svg>
                                     </button>
-                                    <button onclick="window.deleteItem('${dataType}', '${item.id}')" class="text-accent-red hover:text-red-700 p-1 rounded-md hover:bg-red-100 transition">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+                                    <button onclick="window.deleteItem('${dataType}', '${item.id}')" class="text-accent-red hover:text-red-700 p-1 rounded-md hover:bg-red-100 transition" title="Xóa">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                        </svg>
                                     </button>
                                 </td>
                             </tr>
@@ -549,42 +849,104 @@
             `;
         }
 
-        // --- 5. FORM RENDERERS (Hiển thị form Modal) ---
+        // THÊM BẢNG HỌC PHÍ
+        function getTuitionTableHTML(data) {
+            if (data.length === 0) {
+                return `<div class="p-8 text-center text-gray-500">Không tìm thấy khoản học phí nào phù hợp</div>`;
+            }
 
-        // Form Học viên
+            return `
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Học viên</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tháng</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Số tiền</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trạng thái</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ngày đóng</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ghi chú</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        ${data.map(payment => `
+                            <tr class="hover:bg-gray-50 transition duration-150">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">${payment.studentName}</div>
+                                    <div class="text-xs text-gray-500">ID: ${payment.studentId}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${payment.month}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-primary-blue">${formatCurrency(payment.amount)}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    ${getStatusBadge(payment.status)}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    ${payment.paidDate ? formatDate(payment.paidDate) : 'Chưa đóng'}
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">
+                                    ${payment.note || 'Không có ghi chú'}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                    <button onclick="window.editTuitionPayment(${payment.id})" class="text-primary-blue hover:text-secondary-blue p-1 rounded-md hover:bg-blue-100 transition" title="Chỉnh sửa">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+                                        </svg>
+                                    </button>
+                                    <button onclick="window.deleteTuitionPayment(${payment.id})" class="text-accent-red hover:text-red-700 p-1 rounded-md hover:bg-red-100 transition" title="Xóa">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                        </svg>
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // --- 7. FORM RENDERERS ---
         function getStudentFormHTML(data = {}) {
             return `
                 <input type="hidden" name="id" value="${data.id || ''}">
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label for="name" class="block text-sm font-medium text-gray-700">Tên Học viên</label>
-                        <input type="text" name="name" id="name" required value="${data.name || ''}" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Tên Học viên *</label>
+                        <input type="text" name="name" id="name" required value="${data.name || ''}" 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                     </div>
                     <div>
-                        <label for="class" class="block text-sm font-medium text-gray-700">Lớp học</label>
-                        <select name="class" id="class" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="class" class="block text-sm font-medium text-gray-700 mb-1">Lớp học *</label>
+                        <select name="class" id="class" required 
+                                class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
+                            <option value="">Chọn lớp học</option>
                             ${classes.map(cls => `<option value="${cls.id}" ${data.class === cls.id ? 'selected' : ''}>${cls.id} - ${cls.name}</option>`).join('')}
                         </select>
                     </div>
                     <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
-                        <input type="email" name="email" id="email" required value="${data.email || ''}" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+                        <input type="email" name="email" id="email" required value="${data.email || ''}" 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                     </div>
                     <div>
-                        <label for="phone" class="block text-sm font-medium text-gray-700">Điện thoại</label>
-                        <input type="tel" name="phone" id="phone" required value="${data.phone || ''}" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Điện thoại *</label>
+                        <input type="tel" name="phone" id="phone" required value="${data.phone || ''}" 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                     </div>
                     <div>
-                        <label for="dob" class="block text-sm font-medium text-gray-700">Ngày sinh</label>
-                        <input type="date" name="dob" id="dob" value="${data.dob || ''}" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="dob" class="block text-sm font-medium text-gray-700 mb-1">Ngày sinh</label>
+                        <input type="date" name="dob" id="dob" value="${data.dob || ''}" 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                     </div>
                     <div>
-                        <label for="score" class="block text-sm font-medium text-gray-700">Điểm TB</label>
-                        <input type="number" step="0.1" min="0" max="10" name="score" id="score" value="${data.score || 0}" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="score" class="block text-sm font-medium text-gray-700 mb-1">Điểm TB</label>
+                        <input type="number" step="0.1" min="0" max="10" name="score" id="score" value="${data.score || 0}" 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                     </div>
-                    <div class="col-span-2">
-                        <label for="status" class="block text-sm font-medium text-gray-700">Trạng thái</label>
-                        <select name="status" id="status" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                    <div class="md:col-span-2">
+                        <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Trạng thái *</label>
+                        <select name="status" id="status" required 
+                                class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                             <option value="Active" ${data.status === 'Active' ? 'selected' : ''}>Hoạt động</option>
                             <option value="Inactive" ${data.status === 'Inactive' ? 'selected' : ''}>Tạm nghỉ</option>
                         </select>
@@ -593,18 +955,19 @@
             `;
         }
 
-        // Form Giáo viên
         function getTeacherFormHTML(data = {}) {
-             return `
+            return `
                 <input type="hidden" name="id" value="${data.id || ''}">
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label for="name" class="block text-sm font-medium text-gray-700">Tên Giáo viên</label>
-                        <input type="text" name="name" id="name" required value="${data.name || ''}" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Tên Giáo viên *</label>
+                        <input type="text" name="name" id="name" required value="${data.name || ''}" 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                     </div>
-                     <div>
-                        <label for="speciality" class="block text-sm font-medium text-gray-700">Chuyên môn</label>
-                        <select name="speciality" id="speciality" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                    <div>
+                        <label for="speciality" class="block text-sm font-medium text-gray-700 mb-1">Chuyên môn *</label>
+                        <select name="speciality" id="speciality" required 
+                                class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                             <option value="IELTS" ${data.speciality === 'IELTS' ? 'selected' : ''}>IELTS</option>
                             <option value="TOEIC" ${data.speciality === 'TOEIC' ? 'selected' : ''}>TOEIC</option>
                             <option value="Giao tiếp" ${data.speciality === 'Giao tiếp' ? 'selected' : ''}>Giao tiếp</option>
@@ -612,16 +975,19 @@
                         </select>
                     </div>
                     <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
-                        <input type="email" name="email" id="email" required value="${data.email || ''}" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+                        <input type="email" name="email" id="email" required value="${data.email || ''}" 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                     </div>
                     <div>
-                        <label for="phone" class="block text-sm font-medium text-gray-700">Điện thoại</label>
-                        <input type="tel" name="phone" id="phone" required value="${data.phone || ''}" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Điện thoại *</label>
+                        <input type="tel" name="phone" id="phone" required value="${data.phone || ''}" 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                     </div>
-                     <div class="col-span-2">
-                        <label for="status" class="block text-sm font-medium text-gray-700">Trạng thái</label>
-                        <select name="status" id="status" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                    <div class="md:col-span-2">
+                        <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Trạng thái *</label>
+                        <select name="status" id="status" required 
+                                class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                             <option value="Active" ${data.status === 'Active' ? 'selected' : ''}>Đang dạy</option>
                             <option value="Inactive" ${data.status === 'Inactive' ? 'selected' : ''}>Tạm nghỉ</option>
                         </select>
@@ -630,55 +996,72 @@
             `;
         }
 
-        // Form Lớp học
         function getClassFormHTML(data = {}) {
-            // Kiểm tra nếu là chế độ chỉnh sửa, không cho sửa ID lớp
             const isEdit = data.id !== undefined;
             return `
                 <input type="hidden" name="old_id" value="${data.id || ''}">
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label for="id" class="block text-sm font-medium text-gray-700">Mã Lớp</label>
-                        <input type="text" name="id" id="id" required value="${data.id || ''}" ${isEdit ? 'readonly' : ''} class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 ${isEdit ? 'bg-gray-100' : ''}">
+                        <label for="id" class="block text-sm font-medium text-gray-700 mb-1">Mã Lớp *</label>
+                        <input type="text" name="id" id="id" required value="${data.id || ''}" ${isEdit ? 'readonly' : ''} 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue ${isEdit ? 'bg-gray-100' : ''}">
                     </div>
                     <div>
-                        <label for="name" class="block text-sm font-medium text-gray-700">Tên Lớp học</label>
-                        <input type="text" name="name" id="name" required value="${data.name || ''}" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Tên Lớp học *</label>
+                        <input type="text" name="name" id="name" required value="${data.name || ''}" 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                     </div>
                     <div>
-                        <label for="teacher" class="block text-sm font-medium text-gray-700">Giáo viên Phụ trách</label>
-                        <select name="teacher" id="teacher" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
-                            ${teachers.map(t => `<option value="${t.name}" ${data.teacher === t.name ? 'selected' : ''}>${t.name} (${t.speciality})</option>`).join('')}
+                        <label for="teacher" class="block text-sm font-medium text-gray-700 mb-1">Giáo viên Phụ trách *</label>
+                        <select name="teacher" id="teacher" required 
+                                class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
+                            <option value="">Chọn giáo viên</option>
+                            ${teachers.filter(t => t.status === 'Active').map(t => 
+                                `<option value="${t.name}" ${data.teacher === t.name ? 'selected' : ''}>${t.name} (${t.speciality})</option>`
+                            ).join('')}
                         </select>
                     </div>
                     <div>
-                        <label for="schedule" class="block text-sm font-medium text-gray-700">Lịch học</label>
-                        <input type="text" name="schedule" id="schedule" required value="${data.schedule || ''}" placeholder="Ví dụ: T2/T4 - 19:00" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="schedule" class="block text-sm font-medium text-gray-700 mb-1">Lịch học *</label>
+                        <input type="text" name="schedule" id="schedule" required value="${data.schedule || ''}" 
+                               placeholder="Ví dụ: T2/T4 - 19:00" 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                     </div>
                     <div>
-                        <label for="students" class="block text-sm font-medium text-gray-700">Số lượng Học viên</label>
-                        <input type="number" name="students" id="students" required value="${data.students || 0}" min="0" max="30" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="students" class="block text-sm font-medium text-gray-700 mb-1">Số lượng Học viên *</label>
+                        <input type="number" name="students" id="students" required value="${data.students || 0}" min="0" max="30" 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                     </div>
                     <div>
-                        <label for="fee" class="block text-sm font-medium text-gray-700">Học phí (VNĐ)</label>
-                        <input type="number" name="fee" id="fee" required value="${data.fee || 0}" min="0" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <label for="fee" class="block text-sm font-medium text-gray-700 mb-1">Học phí (VNĐ) *</label>
+                        <input type="number" name="fee" id="fee" required value="${data.fee || 0}" min="0" 
+                               class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-primary-blue focus:border-primary-blue">
                     </div>
                 </div>
             `;
         }
 
-        // --- 6. MODAL & CRUD LOGIC (Xử lý Form và dữ liệu) ---
+        // --- 8. MODAL & CRUD LOGIC ---
         const modal = document.getElementById('modal-form');
         const modalForm = document.getElementById('data-form');
         const modalTitle = document.getElementById('modal-title');
+        const submitText = document.getElementById('submit-text');
+        const submitLoading = document.getElementById('submit-loading');
+        
+        const tuitionModal = document.getElementById('modal-tuition');
+        const tuitionForm = document.getElementById('tuition-form');
+        const tuitionSubmitText = document.getElementById('tuition-submit-text');
+        const tuitionSubmitLoading = document.getElementById('tuition-submit-loading');
+        
         let currentDataType = null;
         let currentEditId = null;
+        let currentTuitionEditId = null;
 
         window.openModal = (dataType, id = null) => {
             currentDataType = dataType;
             currentEditId = id;
             modal.classList.replace('hidden', 'flex');
-            // Thêm hiệu ứng chuyển đổi
+            
             setTimeout(() => {
                 modal.querySelector('div').classList.replace('scale-95', 'scale-100');
                 modal.querySelector('div').classList.replace('opacity-0', 'opacity-100');
@@ -686,17 +1069,13 @@
 
             let data = {};
             if (id !== null) {
-                // Chế độ Chỉnh sửa
-                modalTitle.textContent = `Chỉnh sửa ${capitalize(dataType)} (ID: ${id})`;
+                modalTitle.textContent = `Chỉnh sửa ${capitalize(dataType)}`;
                 const collection = window[`${dataType}Data`];
-                // Tìm kiếm: dùng == để so sánh ID string (từ button) với ID number/string (từ data)
-                data = collection.find(item => item.id == id);
+                data = collection.find(item => item.id == id) || {};
             } else {
-                // Chế độ Thêm mới
                 modalTitle.textContent = `Thêm mới ${capitalize(dataType)}`;
             }
 
-            // Render Form tương ứng
             const formRenderer = window[`get${capitalize(dataType)}FormHTML`];
             modalForm.innerHTML = formRenderer(data);
         }
@@ -707,12 +1086,155 @@
             setTimeout(() => {
                 modal.classList.replace('flex', 'hidden');
                 modalForm.reset();
+                submitLoading.classList.add('hidden');
+                submitText.classList.remove('hidden');
             }, 300);
         }
 
-        modalForm.addEventListener('submit', (e) => {
-            e.preventDefault();
+        // THÊM MODAL HỌC PHÍ
+        window.openTuitionModal = (studentId = null, studentName = null) => {
+            currentTuitionEditId = null;
+            tuitionModal.classList.replace('hidden', 'flex');
+            
+            setTimeout(() => {
+                tuitionModal.querySelector('div').classList.replace('scale-95', 'scale-100');
+                tuitionModal.querySelector('div').classList.replace('opacity-0', 'opacity-100');
+            }, 10);
 
+            // Populate student dropdown
+            const studentSelect = document.getElementById('tuition-student');
+            studentSelect.innerHTML = '<option value="">Chọn học viên</option>';
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.name} (${student.class})`;
+                if (studentId && student.id === studentId) {
+                    option.selected = true;
+                }
+                studentSelect.appendChild(option);
+            });
+
+            // Set current month as default
+            const now = new Date();
+            const currentMonth = now.toISOString().slice(0, 7);
+            document.getElementById('tuition-month').value = currentMonth;
+
+            // Reset form
+            document.getElementById('tuition-amount').value = '';
+            document.getElementById('tuition-status').value = 'pending';
+            document.getElementById('tuition-note').value = '';
+
+            if (studentId && studentName) {
+                document.getElementById('modal-tuition-title').textContent = `Thêm Học phí cho ${studentName}`;
+            } else {
+                document.getElementById('modal-tuition-title').textContent = 'Thêm Học phí';
+            }
+        }
+
+        window.openTuitionModalForStudent = (studentId, studentName) => {
+            window.openTuitionModal(studentId, studentName);
+        }
+
+        window.closeTuitionModal = () => {
+            tuitionModal.querySelector('div').classList.replace('scale-100', 'scale-95');
+            tuitionModal.querySelector('div').classList.replace('opacity-100', 'opacity-0');
+            setTimeout(() => {
+                tuitionModal.classList.replace('flex', 'hidden');
+                tuitionForm.reset();
+                tuitionSubmitLoading.classList.add('hidden');
+                tuitionSubmitText.classList.remove('hidden');
+                currentTuitionEditId = null;
+            }, 300);
+        }
+
+        window.saveTuition = async () => {
+            const studentId = document.getElementById('tuition-student').value;
+            const amount = document.getElementById('tuition-amount').value;
+            const month = document.getElementById('tuition-month').value;
+            const status = document.getElementById('tuition-status').value;
+            const note = document.getElementById('tuition-note').value;
+
+            if (!studentId || !amount || !month) {
+                showToast('Vui lòng điền đầy đủ thông tin bắt buộc!', 'error');
+                return;
+            }
+
+            tuitionSubmitLoading.classList.remove('hidden');
+            tuitionSubmitText.classList.add('hidden');
+            
+            // Simulate API call delay
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            try {
+                const student = students.find(s => s.id == studentId);
+                const newPayment = {
+                    id: Math.max(...tuitionPayments.map(t => t.id), 0) + 1,
+                    studentId: parseInt(studentId),
+                    studentName: student.name,
+                    amount: parseInt(amount),
+                    month: month,
+                    status: status,
+                    note: note,
+                    paidDate: status === 'paid' ? new Date().toISOString().split('T')[0] : null
+                };
+
+                tuitionPayments.unshift(newPayment);
+                showToast('Đã thêm học phí thành công!');
+                window.closeTuitionModal();
+                
+                if (currentPage === 'tuition') {
+                    renderTuitionPage();
+                } else if (currentPage === 'students') {
+                    window.loadContent('students');
+                }
+            } catch (error) {
+                showToast('Lỗi khi thêm học phí!', 'error');
+            } finally {
+                tuitionSubmitLoading.classList.add('hidden');
+                tuitionSubmitText.classList.remove('hidden');
+            }
+        }
+
+        window.editTuitionPayment = (paymentId) => {
+            const payment = tuitionPayments.find(t => t.id === paymentId);
+            if (!payment) return;
+
+            currentTuitionEditId = paymentId;
+            window.openTuitionModal(payment.studentId, payment.studentName);
+            
+            // Fill form with existing data
+            document.getElementById('tuition-amount').value = payment.amount;
+            document.getElementById('tuition-month').value = payment.month;
+            document.getElementById('tuition-status').value = payment.status;
+            document.getElementById('tuition-note').value = payment.note || '';
+            
+            document.getElementById('modal-tuition-title').textContent = `Chỉnh sửa Học phí`;
+        }
+
+        window.deleteTuitionPayment = (paymentId) => {
+            if (!confirm('Bạn có chắc chắn muốn xóa khoản học phí này?')) {
+                return;
+            }
+
+            const index = tuitionPayments.findIndex(t => t.id === paymentId);
+            if (index !== -1) {
+                tuitionPayments.splice(index, 1);
+                showToast('Đã xóa khoản học phí thành công!');
+                if (currentPage === 'tuition') {
+                    renderTuitionPage();
+                }
+            }
+        }
+
+        modalForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            submitLoading.classList.remove('hidden');
+            submitText.classList.add('hidden');
+            
+            // Simulate API call delay
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
             const formData = new FormData(modalForm);
             const newItem = {};
             for (const [key, value] of formData.entries()) {
@@ -721,119 +1243,109 @@
 
             const collection = window[`${currentDataType}Data`];
 
-            // 1. CHUYỂN ĐỔI KIỂU DỮ LIỆU CẦN THIẾT (TỪ STRING CỦA FORM SANG NUMBER)
+            // Data type conversion
             if (currentDataType === 'student') {
-                newItem.score = parseFloat(newItem.score) || 0; // Điểm là số thực
+                newItem.score = parseFloat(newItem.score) || 0;
+                newItem.id = parseInt(newItem.id) || (Math.max(...collection.map(item => item.id), 0) + 1);
+            } else if (currentDataType === 'teacher') {
+                newItem.id = parseInt(newItem.id) || (Math.max(...collection.map(item => item.id), 100) + 1);
             } else if (currentDataType === 'class') {
-                newItem.students = parseInt(newItem.students) || 0; // SL học viên là số nguyên
-                newItem.fee = parseInt(newItem.fee) || 0; // Học phí là số nguyên
+                newItem.students = parseInt(newItem.students) || 0;
+                newItem.fee = parseInt(newItem.fee) || 0;
             }
 
-            if (currentEditId !== null) {
-                // CHẾ ĐỘ CẬP NHẬT (UPDATE)
-                const index = collection.findIndex(item => item.id == currentEditId);
-                if (index !== -1) {
-                    // Đảm bảo ID được giữ nguyên kiểu dữ liệu ban đầu
-                    const originalId = collection[index].id;
-                    collection[index] = { ...collection[index], ...newItem, id: originalId };
-                    console.log(`Đã cập nhật ${currentDataType} ID: ${originalId}`);
-                }
-            } else {
-                // CHẾ ĐỘ THÊM MỚI (CREATE)
-                let newId;
-                if (currentDataType === 'student') {
-                    // ID tự động tăng cho học viên
-                    const maxId = students.length > 0 ? Math.max(...students.map(item => item.id)) : 0;
-                    newId = maxId + 1;
-                } else if (currentDataType === 'teacher') {
-                    // ID tự động tăng cho giáo viên
-                    const maxId = teachers.length > 0 ? Math.max(...teachers.map(item => item.id)) : 100;
-                    newId = maxId + 1;
-                } else { // class
-                    // Mã lớp do người dùng nhập
-                    newId = newItem.id;
-                    // Kiểm tra trùng mã lớp
-                    if (collection.some(item => item.id === newId)) {
-                         console.error(`Lỗi: Mã lớp ${newId} đã tồn tại.`);
-                         alert(`Lỗi: Mã lớp ${newId} đã tồn tại. Vui lòng chọn mã khác.`);
-                         return;
+            try {
+                if (currentEditId !== null) {
+                    const index = collection.findIndex(item => item.id == currentEditId);
+                    if (index !== -1) {
+                        const originalId = collection[index].id;
+                        collection[index] = { ...collection[index], ...newItem, id: originalId };
+                        showToast(`Đã cập nhật ${currentDataType} thành công!`);
                     }
+                } else {
+                    let newId;
+                    if (currentDataType === 'student') {
+                        newId = Math.max(...collection.map(item => item.id), 0) + 1;
+                    } else if (currentDataType === 'teacher') {
+                        newId = Math.max(...collection.map(item => item.id), 100) + 1;
+                    } else {
+                        newId = newItem.id;
+                        if (collection.some(item => item.id === newId)) {
+                            showToast(`Lỗi: Mã lớp ${newId} đã tồn tại!`, 'error');
+                            return;
+                        }
+                    }
+                    
+                    newItem.id = newId;
+                    collection.unshift(newItem);
+                    showToast(`Đã thêm mới ${currentDataType} thành công!`);
                 }
-                
-                newItem.id = newId;
-                collection.unshift(newItem); // Thêm vào đầu danh sách
-                console.log(`Đã thêm mới ${currentDataType} ID: ${newId}`);
-            }
 
-            // Tải lại trang hiện tại để cập nhật bảng và đóng modal
-            window.loadContent(currentPage);
-            window.closeModal();
-            updateSidebarCounts(); // Cập nhật lại số liệu trên sidebar
+                window.loadContent(currentPage);
+                window.closeModal();
+                updateSidebarCounts();
+            } catch (error) {
+                showToast(`Lỗi: Không thể lưu dữ liệu!`, 'error');
+            } finally {
+                submitLoading.classList.add('hidden');
+                submitText.classList.remove('hidden');
+            }
         });
 
-
         window.deleteItem = (dataType, id) => {
-            if (!confirm(`Bạn có chắc chắn muốn xóa ${capitalize(dataType)} ID: ${id} không? (Thao tác này không thể hoàn tác)`)) {
+            if (!confirm(`Bạn có chắc chắn muốn xóa ${capitalize(dataType)} này không?`)) {
                 return;
             }
 
             const collection = window[`${dataType}Data`];
-            // Sử dụng == để tìm index, vì ID từ button có thể là string
             const index = collection.findIndex(item => item.id == id);
             
             if (index !== -1) {
                 collection.splice(index, 1);
-                console.log(`Đã xóa ${dataType} ID: ${id}`);
-                window.loadContent(currentPage); // Tải lại trang
-                updateSidebarCounts(); // Cập nhật lại số liệu trên sidebar
+                showToast(`Đã xóa ${dataType} thành công!`);
+                window.loadContent(currentPage);
+                updateSidebarCounts();
             }
         }
 
-        // --- 7. UTILITIES (Hàm tiện ích) ---
-
-        // Hàm định dạng tiền tệ Việt Nam Đồng
-        function formatCurrency(amount) {
-            return new Intl.NumberFormat('vi-VN', {
-                style: 'currency',
-                currency: 'VND',
-                minimumFractionDigits: 0
-            }).format(amount);
-        }
-
-        // Hàm viết hoa chữ cái đầu
-        function capitalize(s) {
-            return s.charAt(0).toUpperCase() + s.slice(1);
-        }
-
-        // Hàm tìm kiếm trong bảng
-        window.filterTable = (dataType) => {
-            const input = document.getElementById(`search-${dataType}`);
-            const filter = input.value.toLowerCase();
-            const table = document.getElementById(`${dataType}-table`);
-            const tr = table.getElementsByTagName("tr");
-
-            for (let i = 1; i < tr.length; i++) { // Bỏ qua hàng header (i=0)
-                const searchData = tr[i].getAttribute('data-search');
-                if (searchData) {
-                    if (searchData.indexOf(filter) > -1) {
-                        tr[i].style.display = "";
-                    } else {
-                        tr[i].style.display = "none";
+        // --- 9. INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSidebarCounts();
+            window.loadContent('dashboard');
+            
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey || e.metaKey) {
+                    switch(e.key) {
+                        case '1':
+                            e.preventDefault();
+                            window.loadContent('dashboard');
+                            break;
+                        case '2':
+                            e.preventDefault();
+                            window.loadContent('students');
+                            break;
+                        case '3':
+                            e.preventDefault();
+                            window.loadContent('teachers');
+                            break;
+                        case '4':
+                            e.preventDefault();
+                            window.loadContent('classes');
+                            break;
+                        case '5':
+                            e.preventDefault();
+                            window.loadContent('finance');
+                            break;
+                        case '6':
+                            e.preventDefault();
+                            window.loadContent('tuition');
+                            break;
                     }
                 }
-            }
-        }
-
-        // Thay thế alert() bằng console log và confirm() bằng một hàm đơn giản (vì alert/confirm bị chặn trong iFrame)
-        function alert(message) {
-            console.warn("Custom Alert: " + message);
-        }
-
-        // Khởi tạo trang khi tải xong
-        document.addEventListener('DOMContentLoaded', () => {
-            updateSidebarCounts(); // Cập nhật số liệu ban đầu
-            window.loadContent('dashboard');
+            });
         });
+
     </script>
 </body>
 </html>
